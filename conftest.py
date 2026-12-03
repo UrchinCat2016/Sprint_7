@@ -1,53 +1,40 @@
+import allure
 import pytest
 
 import api
-from data import LOGIN_REQUIRED_FIELDS
-from helpers import make_courier_data
-
-
-@pytest.fixture
-def courier_data():
-    return make_courier_data()
+from helpers import get_courier_credentials, make_courier_data
 
 
 @pytest.fixture
 def courier_factory():
     created_credentials = []
 
+    @allure.step("Создать курьера и запланировать очистку")
     def create(payload):
         response = api.create_courier(payload)
         if response.status_code == 201:
-            created_credentials.append(
-                {field: payload.get(field) for field in LOGIN_REQUIRED_FIELDS}
-            )
+            created_credentials.append(get_courier_credentials(payload))
         return response
 
     yield create
     for credentials in created_credentials:
         response = api.login_courier(credentials)
-        assert response.status_code == 200
-        deleted = api.delete_courier(response.json()["id"])
-        assert deleted.status_code == 200
-        assert deleted.json() == {"ok": True}
+        response.raise_for_status()
+        api.delete_courier(response.json()["id"]).raise_for_status()
 
 
 @pytest.fixture
-def registered_courier(courier_data, courier_factory):
-    response = courier_factory(courier_data)
-    assert response.status_code == 201
-    assert response.json() == {"ok": True}
-    return courier_data
-
-
-@pytest.fixture
-def courier_credentials(registered_courier):
-    return {field: registered_courier[field] for field in LOGIN_REQUIRED_FIELDS}
+def registered_courier(courier_factory):
+    payload = make_courier_data()
+    courier_factory(payload).raise_for_status()
+    return payload
 
 
 @pytest.fixture
 def order_factory():
     tracks = []
 
+    @allure.step("Создать заказ и запланировать отмену")
     def create(payload):
         response = api.create_order(payload)
         track = response.json().get("track")
@@ -57,6 +44,4 @@ def order_factory():
 
     yield create
     for track in tracks:
-        response = api.cancel_order(track)
-        assert response.status_code == 200
-        assert response.json() == {"ok": True}
+        api.cancel_order(track).raise_for_status()

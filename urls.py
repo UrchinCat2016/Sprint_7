@@ -1,0 +1,5 @@
+COURIER = "/courier"
+COURIER_LOGIN = "/courier/login"
+COURIER_BY_ID = "/courier/{courier_id}"
+ORDERS = "/orders"
+ORDER_CANCEL = "/orders/cancel"

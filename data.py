@@ -1,7 +1,6 @@
 LOGIN_REQUIRED_FIELDS = ("login", "password")
 CREATE_REQUIRED_FIELDS = (*LOGIN_REQUIRED_FIELDS, "firstName")
 MISSING_FIELD_MODES = ("absent", "empty")
-DUPLICATE_LOGIN_CASES = (False, True)
 ORDER_COLORS = (["BLACK"], ["GREY"], ["BLACK", "GREY"], None)
 
 CREATE_MISSING_DATA = "Недостаточно данных для создания учетной записи"
